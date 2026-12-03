@@ -7,13 +7,15 @@
 | Course | Software Design Techniques and Mechanisms (TMPS) |
 | Programming language | Python |
 
-This repository contains two MiniShop laboratory works. Laboratory 1 continues
-the MiniShop scenario from Laboratory 0.
+This repository contains four laboratory works based on MiniShop, a small
+console program that calculates order totals with delivery.
 
 | Laboratory | Topic | Report | Code |
 | --- | --- | --- | --- |
 | **Laboratory 0** | Three SOLID principles | [Lab 0 report](Lab0/README.md) | [Lab 0 code](Lab0/main.py) |
 | **Laboratory 1** | Creational design patterns | [Lab 1 report](Lab1/README.md) | [Lab 1 code](Lab1/main.py) |
+| **Laboratory 2** | Structural design patterns | [Lab 2 report](Lab2/REPORT.md) | [Lab 2 code](Lab2/main.py) |
+| **Laboratory 3** | Behavioral design patterns | [Lab 3 report](Lab3/REPORT.md) | [Lab 3 code](Lab3/main.py) |
 
 ## Laboratory 0
 
@@ -36,6 +38,16 @@ Run it from the repository root:
 ```powershell
 python Lab1/main.py
 ```
+
+## Laboratory 2
+
+Composite groups items, Decorator adds delivery options, and Facade assembles
+the order through the builder from Lab 1. See the [Lab 2 run instructions](Lab2/README.md).
+
+## Laboratory 3
+
+Strategy chooses the discount, Command applies or undoes the change, and
+Observer reports the updated total. See the [Lab 3 run instructions](Lab3/README.md).
 
 Each laboratory has its own report and runnable program.
 The `Example/` folder is excluded from this repository.
