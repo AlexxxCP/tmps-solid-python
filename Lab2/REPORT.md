@@ -4,10 +4,7 @@
 
 This report was prepared by **Luchiciov Alexei** (group **FAF-241**) for
 **Software Design Techniques and Mechanisms (TMPS)**. The instructor is
-**Istrati Daniel**. The project is **MiniShop**, implemented in **Python**.
-
-The assignment PDF excludes Python. This implementation uses the requested
-Python language and requires instructor approval for submission.
+**Istrati Daniel**. The project is **MiniShop**, implemented in **Java**.
 
 ## Objective and Application
 
@@ -35,37 +32,39 @@ classDiagram
         <<Composite>>
         +prices()
     }
-    CartEntry <|-- Item
-    CartEntry <|-- Bundle
+    CartEntry <|.. Item
+    CartEntry <|.. Bundle
     Bundle --> CartEntry : contains
 ~~~
 
-[Source code](domain/cart.py)
+[Source code](domain/Bundle.java)
 
-~~~python
-class Item(CartEntry):
-    def __init__(self, price: int):
-        self._price = price
+~~~java
+import java.util.ArrayList;
+import java.util.List;
 
-    def prices(self) -> list[int]:
-        return [self._price]
+public final class Bundle implements CartEntry {
+    private final CartEntry[] entries;
 
+    public Bundle(CartEntry... entries) {
+        this.entries = entries.clone();
+    }
 
-class Bundle(CartEntry):
-    def __init__(self, *entries: CartEntry):
-        self._entries = entries
-
-    def prices(self) -> list[int]:
-        prices = []
-        for entry in self._entries:
-            prices.extend(entry.prices())
-        return prices
+    @Override
+    public List<Integer> prices() {
+        List<Integer> prices = new ArrayList<>();
+        for (CartEntry entry : entries) {
+            prices.addAll(entry.prices());
+        }
+        return prices;
+    }
+}
 ~~~
 
 The loop uses the same method for an individual item and a nested bundle.
 
-- `test_item_and_bundle_share_the_same_interface` checks both entry types.
-- `test_bundle_can_contain_another_bundle` checks nested prices.
+- `compositeSameInterface` checks both entry types.
+- `compositeNestedBundles` checks nested prices.
 
 ## 2. Decorator
 
@@ -76,15 +75,15 @@ Insurance and gift wrapping can be used separately or together.
 classDiagram
     class Delivery {
         <<Component>>
-        +get_cost()
+        +getCost()
     }
     class ExpressDelivery {
         <<ConcreteComponent>>
     }
     class DeliveryDecorator {
         <<Decorator>>
-        +get_cost()
-        +extra_cost()
+        +getCost()
+        +extraCost()
     }
     class InsuredDelivery {
         <<ConcreteDecorator>>
@@ -92,48 +91,54 @@ classDiagram
     class GiftWrappedDelivery {
         <<ConcreteDecorator>>
     }
-    Delivery <|-- ExpressDelivery
-    Delivery <|-- DeliveryDecorator
+    Delivery <|.. ExpressDelivery
+    Delivery <|.. DeliveryDecorator
     DeliveryDecorator <|-- InsuredDelivery
     DeliveryDecorator <|-- GiftWrappedDelivery
     DeliveryDecorator --> Delivery : wraps
 ~~~
 
-[Source code](patterns/delivery.py)
+[Source code](patterns/DeliveryDecorator.java)
 
-~~~python
-class DeliveryDecorator(Delivery):
-    def __init__(self, delivery: Delivery):
-        self._delivery = delivery
+~~~java
+import lab2.domain.Delivery;
 
-    @abstractmethod
-    def extra_cost(self) -> int:
-        pass
+public abstract class DeliveryDecorator implements Delivery {
+    private final Delivery delivery;
 
-    def get_cost(self) -> int:
-        return self._delivery.get_cost() + self.extra_cost()
+    protected DeliveryDecorator(Delivery delivery) {
+        this.delivery = delivery;
+    }
+
+    protected abstract int extraCost();
+
+    @Override
+    public int getCost() {
+        return delivery.getCost() + extraCost();
+    }
+}
 ~~~
 
 Since the wrapper also implements `Delivery`, another decorator can wrap it.
 
-- `test_decorator_adds_fee_and_keeps_base_cost` checks the wrapper and original costs.
-- `test_decorators_stack_in_either_order` checks both wrapping orders.
+- `decoratorKeepsBaseCost` checks the wrapper and original costs.
+- `decoratorsStackBothWays` checks both wrapping orders.
 
 ## 3. Facade
 
-`Checkout.create_order()` gives the caller one operation to turn cart
+`Checkout.createOrder()` gives the caller one operation to turn cart
 entries and a delivery into an order. It delegates order creation to
-the Builder from Lab 1.
+the Builder ported from Lab 1.
 
 ~~~mermaid
 classDiagram
     class Checkout {
         <<Facade>>
-        +create_order(cart, delivery) Order
+        +createOrder(cart, delivery) Order
     }
     class OrderBuilder {
-        +add_item(price)
-        +set_delivery(delivery)
+        +addItem(price)
+        +setDelivery(delivery)
         +build() Order
     }
     class CartEntry {
@@ -143,32 +148,35 @@ classDiagram
     Checkout ..> CartEntry : reads prices
 ~~~
 
-[Source code](patterns/checkout.py)
+[Source code](patterns/Checkout.java)
 
-~~~python
-from Lab1.main import Delivery, Order, OrderBuilder
-from Lab2.domain.cart import CartEntry
+~~~java
+import lab2.domain.CartEntry;
+import lab2.domain.Delivery;
+import lab2.domain.Order;
+import lab2.domain.OrderBuilder;
 
-
-class Checkout:
-    def create_order(self, cart: CartEntry, delivery: Delivery) -> Order:
-        builder = OrderBuilder()
-        for price in cart.prices():
-            builder.add_item(price)
-
-        builder.set_delivery(delivery)
-        return builder.build()
+public final class Checkout {
+    public Order createOrder(CartEntry cart, Delivery delivery) {
+        OrderBuilder builder = new OrderBuilder();
+        for (int price : cart.prices()) {
+            builder.addItem(price);
+        }
+        builder.setDelivery(delivery);
+        return builder.build();
+    }
+}
 ~~~
 
 The facade passes the cart prices and delivery to the builder. The
 finished order asks its delivery object for the cost when calculating its total.
 
-- `test_facade_delegates_in_order` checks the sequence of builder calls.
-- `test_facade_combines_cart_bundle_and_decorated_delivery` checks the combined total.
+- `facadeAcceptsSingleItemAndPickup` checks that checkout works with one item and free pickup.
+- `facadeCombinesBundleAndExtras` checks the combined total.
 
 ## How the Patterns Work Together
 
-Checkout reads prices from a bundle, gives them to the Lab 1 builder, and
+Checkout reads prices from a bundle, gives them to the Java port of the Lab 1 builder, and
 passes it the decorated express delivery. The returned order calculates
 `100 + 200 + 60 + 10 + 5 = 375 MDL`. A new decorator class can provide another
 fee without editing checkout, the builder, or the existing delivery classes.
@@ -182,20 +190,15 @@ fee without editing checkout, the builder, or the existing delivery classes.
 
 ## Test Results
 
-See [run instructions](README.md) and [test source](test_patterns.py).
+See [run instructions](README.md) and [test source](PatternTests.java).
 
 ~~~text
-test_bundle_can_contain_another_bundle (Lab2.test_patterns.StructuralPatternsTest.test_bundle_can_contain_another_bundle) ... ok
-test_decorator_adds_fee_and_keeps_base_cost (Lab2.test_patterns.StructuralPatternsTest.test_decorator_adds_fee_and_keeps_base_cost) ... ok
-test_decorators_stack_in_either_order (Lab2.test_patterns.StructuralPatternsTest.test_decorators_stack_in_either_order) ... ok
-test_facade_combines_cart_bundle_and_decorated_delivery (Lab2.test_patterns.StructuralPatternsTest.test_facade_combines_cart_bundle_and_decorated_delivery) ... ok
-test_facade_delegates_in_order (Lab2.test_patterns.StructuralPatternsTest.test_facade_delegates_in_order) ... ok
-test_item_and_bundle_share_the_same_interface (Lab2.test_patterns.StructuralPatternsTest.test_item_and_bundle_share_the_same_interface) ... ok
-
-----------------------------------------------------------------------
-Ran 6 tests in 0.002s
-
-OK
+compositeSameInterface ... OK
+compositeNestedBundles ... OK
+decoratorKeepsBaseCost ... OK
+decoratorsStackBothWays ... OK
+facadeAcceptsSingleItemAndPickup ... OK
+facadeCombinesBundleAndExtras ... OK
 ~~~
 
 ## Conclusion

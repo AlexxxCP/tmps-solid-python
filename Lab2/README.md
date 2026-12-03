@@ -4,23 +4,25 @@ See the [lab report](REPORT.md) for the UML diagrams, source excerpts, and test 
 
 ## Run
 
-Use Python 3.9 or later. Run these commands from the repository root.
-The program uses only the standard library and needs no build step.
+Use a JDK, such as JDK 21. From the repository root in PowerShell,
+compile the Java sources for both labs. Lab 3 reuses Lab 2 classes.
 
 ~~~powershell
-python -m Lab2.main
+$sources = Get-ChildItem Lab2,Lab3 -Recurse -Filter *.java | ForEach-Object FullName
+javac -d out $sources
+java -cp out lab2.Main
 ~~~
 
 ## Example Output
 
 ~~~text
 Standard delivery: 330 MDL
-Express delivery with insurance and gift wrap: 375 MDL
+Express with insurance and gift wrap: 375 MDL
 Free pickup: 300 MDL
 ~~~
 
 ## Run the Tests
 
 ~~~powershell
-python -m unittest -v Lab2.test_patterns
+java -cp out lab2.PatternTests
 ~~~

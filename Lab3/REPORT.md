@@ -4,10 +4,7 @@
 
 This report was prepared by **Luchiciov Alexei** (group **FAF-241**) for
 **Software Design Techniques and Mechanisms (TMPS)**. The instructor is
-**Istrati Daniel**. The project is **MiniShop**, implemented in **Python**.
-
-The assignment PDF excludes Python. This implementation uses the requested
-Python language and requires instructor approval for submission.
+**Istrati Daniel**. The project is **MiniShop**, implemented in **Java**.
 
 ## Objective and Application
 
@@ -19,7 +16,7 @@ discount choice, a way to undo it, and observers that receive the updated price.
 
 `OrderPricing` delegates the discount calculation to a `Discount` object.
 The caller chooses either `NoDiscount` or `TenPercentDiscount` with
-`--discount none` or `--discount 10`. The percentage uses whole MDL and
+the argument `none` or `10`. The percentage uses whole MDL and
 rounds the discount amount down.
 
 ~~~mermaid
@@ -27,7 +24,7 @@ classDiagram
     class OrderPricing {
         <<Context>>
         +total()
-        +set_discount(discount)
+        +setDiscount(discount)
     }
     class Discount {
         <<Strategy>>
@@ -36,34 +33,30 @@ classDiagram
     class NoDiscount
     class TenPercentDiscount
     OrderPricing --> Discount : uses
-    Discount <|-- NoDiscount
-    Discount <|-- TenPercentDiscount
+    Discount <|.. NoDiscount
+    Discount <|.. TenPercentDiscount
 ~~~
 
-[Source code](patterns/discount.py)
+[Source code](patterns/TenPercentDiscount.java)
 
-~~~python
-class Discount(ABC):
-    @abstractmethod
-    def apply(self, total: int) -> int:
-        pass
+~~~java
+public interface Discount {
+    int apply(int total);
+}
 
-
-class NoDiscount(Discount):
-    def apply(self, total: int) -> int:
-        return total
-
-
-class TenPercentDiscount(Discount):
-    def apply(self, total: int) -> int:
-        return total - total // 10
+public final class TenPercentDiscount implements Discount {
+    @Override
+    public int apply(int total) {
+        return total - total / 10;
+    }
+}
 ~~~
 
 Both strategies accept the same total. The pricing context can replace one
 strategy with another while the application is running.
 
-- `test_discount_strategies_produce_expected_totals` checks both calculations.
-- `test_context_can_switch_strategy` changes the strategy on the same context.
+- `strategiesCalculateTotals` checks both calculations.
+- `contextSwitchesStrategy` changes the strategy on the same context.
 
 ## 2. Observer
 
@@ -76,7 +69,7 @@ classDiagram
         <<Subject>>
         +subscribe(observer)
         +unsubscribe(observer)
-        +set_discount(discount)
+        +setDiscount(discount)
     }
     class PriceObserver {
         <<Observer>>
@@ -85,33 +78,37 @@ classDiagram
     class PriceDisplay
     class PriceHistory
     OrderPricing --> PriceObserver : notifies
-    PriceObserver <|-- PriceDisplay
-    PriceObserver <|-- PriceHistory
+    PriceObserver <|.. PriceDisplay
+    PriceObserver <|.. PriceHistory
 ~~~
 
-[Source code](domain/pricing.py)
+[Source code](domain/OrderPricing.java)
 
-~~~python
-    def subscribe(self, observer: PriceObserver) -> None:
-        self._observers.append(observer)
+~~~java
+    public void subscribe(PriceObserver observer) {
+        observers.add(observer);
+    }
 
-    def unsubscribe(self, observer: PriceObserver) -> None:
-        self._observers.remove(observer)
+    public void unsubscribe(PriceObserver observer) {
+        observers.remove(observer);
+    }
 
-    def set_discount(self, discount: Discount) -> Discount:
-        previous = self._discount
-        self._discount = discount
-        total = self.total()
-        for observer in self._observers.copy():
-            observer.update(total)
-        return previous
+    public Discount setDiscount(Discount discount) {
+        Discount previous = this.discount;
+        this.discount = discount;
+        int total = total();
+        for (PriceObserver observer : new ArrayList<>(observers)) {
+            observer.update(total);
+        }
+        return previous;
+    }
 ~~~
 
 The subject only calls `update(total)`. Each subscriber decides what to do
 with that number.
 
-- `test_both_observers_receive_the_new_total` checks output and history.
-- `test_unsubscribed_observer_stops_receiving_totals` checks runtime removal.
+- `bothObserversReceiveTotal` checks output and history.
+- `unsubscribedObserverStopsReceivingTotals` checks runtime removal.
 
 ## 3. Command
 
@@ -134,35 +131,40 @@ classDiagram
     }
     class OrderPricing {
         <<Receiver>>
-        +set_discount(discount)
+        +setDiscount(discount)
     }
     CheckoutActions ..> Command : executes
-    Command <|-- ChangeDiscount
+    Command <|.. ChangeDiscount
     ChangeDiscount --> OrderPricing : changes discount
 ~~~
 
-[Source code](patterns/command.py)
+[Source code](patterns/ChangeDiscount.java)
 
-~~~python
-class ChangeDiscount(Command):
-    def __init__(self, pricing: OrderPricing, discount: Discount):
-        self._pricing = pricing
-        self._discount = discount
+~~~java
+import lab3.domain.OrderPricing;
 
-    def execute(self) -> Callable[[], None]:
-        previous = self._pricing.set_discount(self._discount)
+public final class ChangeDiscount implements Command {
+    private final OrderPricing pricing;
+    private final Discount discount;
 
-        def undo() -> None:
-            self._pricing.set_discount(previous)
+    public ChangeDiscount(OrderPricing pricing, Discount discount) {
+        this.pricing = pricing;
+        this.discount = discount;
+    }
 
-        return undo
+    @Override
+    public Runnable execute() {
+        Discount previous = pricing.setDiscount(discount);
+        return () -> pricing.setDiscount(previous);
+    }
+}
 ~~~
 
 Each execution captures the strategy it replaced. Undo uses the same
 receiver method, so observers are notified when the previous price returns.
 
-- `test_command_applies_and_undoes_discount` checks apply, undo, and both notifications.
-- `test_undo_replays_history_in_reverse_order` checks two consecutive commands.
+- `commandAppliesAndUndoesDiscount` checks apply, undo, and both notifications.
+- `undoFollowsReverseOrder` checks two consecutive commands.
 
 ## How the Patterns Work Together
 
@@ -185,25 +187,20 @@ through the existing interfaces.
 
 ## Test Results
 
-See [run instructions](README.md) and [test source](test_patterns.py).
+See [run instructions](README.md) and [test source](PatternTests.java).
 
 ~~~text
-test_both_observers_receive_the_new_total (Lab3.test_patterns.BehavioralPatternsTest.test_both_observers_receive_the_new_total) ... ok
-test_command_applies_and_undoes_discount (Lab3.test_patterns.BehavioralPatternsTest.test_command_applies_and_undoes_discount) ... ok
-test_context_can_switch_strategy (Lab3.test_patterns.BehavioralPatternsTest.test_context_can_switch_strategy) ... ok
-test_discount_strategies_produce_expected_totals (Lab3.test_patterns.BehavioralPatternsTest.test_discount_strategies_produce_expected_totals) ... ok
-test_undo_replays_history_in_reverse_order (Lab3.test_patterns.BehavioralPatternsTest.test_undo_replays_history_in_reverse_order) ... ok
-test_unsubscribed_observer_stops_receiving_totals (Lab3.test_patterns.BehavioralPatternsTest.test_unsubscribed_observer_stops_receiving_totals) ... ok
-
-----------------------------------------------------------------------
-Ran 6 tests in 0.001s
-
-OK
+strategiesCalculateTotals ... OK
+contextSwitchesStrategy ... OK
+bothObserversReceiveTotal ... OK
+unsubscribedObserverStopsReceivingTotals ... OK
+commandAppliesAndUndoesDiscount ... OK
+undoFollowsReverseOrder ... OK
 ~~~
 
 ## Conclusion
 
 Undo was the main design challenge because it must both restore the old
-discount and notify subscribers. Reusing `set_discount()` keeps those two
+discount and notify subscribers. Reusing `setDiscount()` keeps those two
 actions together. If discounts later require fractions of a leu, pricing
 should use bani as its integer unit and define the rounding rule explicitly.
