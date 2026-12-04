@@ -1,4 +1,4 @@
-package lab2.domain;
+package lab2.composite;
 
 import java.util.List;
 

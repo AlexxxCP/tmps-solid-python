@@ -1,6 +1,6 @@
-package lab2.patterns;
+package lab2.facade;
 
-import lab2.domain.CartEntry;
+import lab2.composite.CartEntry;
 import lab2.domain.Delivery;
 import lab2.domain.Order;
 import lab2.domain.OrderBuilder;

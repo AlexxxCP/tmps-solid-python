@@ -1,4 +1,4 @@
-package lab3.patterns;
+package lab3.observer;
 
 import java.util.ArrayList;
 import java.util.Collections;

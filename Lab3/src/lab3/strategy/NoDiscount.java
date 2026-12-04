@@ -1,4 +1,4 @@
-package lab3.patterns;
+package lab3.strategy;
 
 public final class NoDiscount implements Discount {
     @Override

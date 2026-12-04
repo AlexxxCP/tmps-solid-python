@@ -1,6 +1,7 @@
-package lab3.patterns;
+package lab3.command;
 
 import lab3.domain.OrderPricing;
+import lab3.strategy.Discount;
 
 public final class ChangeDiscount implements Command {
     private final OrderPricing pricing;

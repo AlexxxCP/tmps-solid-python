@@ -1,12 +1,14 @@
 package lab3;
 
-import lab2.domain.Bundle;
-import lab2.domain.Item;
+import lab2.composite.Bundle;
+import lab2.composite.Item;
 import lab2.domain.Order;
 import lab2.domain.StandardDelivery;
-import lab2.patterns.Checkout;
+import lab2.facade.Checkout;
 import lab3.domain.OrderPricing;
-import lab3.patterns.*;
+import lab3.command.*;
+import lab3.observer.*;
+import lab3.strategy.*;
 
 public final class Main {
     public static void main(String[] args) {

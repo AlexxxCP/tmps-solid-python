@@ -3,8 +3,8 @@ package lab3.domain;
 import java.util.ArrayList;
 import java.util.List;
 import lab2.domain.Order;
-import lab3.patterns.Discount;
-import lab3.patterns.PriceObserver;
+import lab3.strategy.Discount;
+import lab3.observer.PriceObserver;
 
 public final class OrderPricing {
     private final Order order;

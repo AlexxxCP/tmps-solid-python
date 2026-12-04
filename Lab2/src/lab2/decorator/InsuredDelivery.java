@@ -1,4 +1,4 @@
-package lab2.patterns;
+package lab2.decorator;
 
 import lab2.domain.Delivery;
 

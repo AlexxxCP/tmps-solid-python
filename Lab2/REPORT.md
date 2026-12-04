@@ -37,7 +37,7 @@ classDiagram
     Bundle --> CartEntry : contains
 ~~~
 
-[Source code](domain/Bundle.java)
+[Source code](src/lab2/composite/Bundle.java)
 
 ~~~java
 import java.util.ArrayList;
@@ -98,7 +98,7 @@ classDiagram
     DeliveryDecorator --> Delivery : wraps
 ~~~
 
-[Source code](patterns/DeliveryDecorator.java)
+[Source code](src/lab2/decorator/DeliveryDecorator.java)
 
 ~~~java
 import lab2.domain.Delivery;
@@ -148,10 +148,10 @@ classDiagram
     Checkout ..> CartEntry : reads prices
 ~~~
 
-[Source code](patterns/Checkout.java)
+[Source code](src/lab2/facade/Checkout.java)
 
 ~~~java
-import lab2.domain.CartEntry;
+import lab2.composite.CartEntry;
 import lab2.domain.Delivery;
 import lab2.domain.Order;
 import lab2.domain.OrderBuilder;
@@ -190,7 +190,7 @@ fee without editing checkout, the builder, or the existing delivery classes.
 
 ## Test Results
 
-See [run instructions](README.md) and [test source](PatternTests.java).
+See [run instructions](README.md) and [test source](src/lab2/PatternTests.java).
 
 ~~~text
 compositeSameInterface ... OK

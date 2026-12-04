@@ -37,7 +37,7 @@ classDiagram
     Discount <|.. TenPercentDiscount
 ~~~
 
-[Source code](patterns/TenPercentDiscount.java)
+[Source code](src/lab3/strategy/TenPercentDiscount.java)
 
 ~~~java
 public interface Discount {
@@ -82,7 +82,7 @@ classDiagram
     PriceObserver <|.. PriceHistory
 ~~~
 
-[Source code](domain/OrderPricing.java)
+[Source code](src/lab3/domain/OrderPricing.java)
 
 ~~~java
     public void subscribe(PriceObserver observer) {
@@ -138,10 +138,11 @@ classDiagram
     ChangeDiscount --> OrderPricing : changes discount
 ~~~
 
-[Source code](patterns/ChangeDiscount.java)
+[Source code](src/lab3/command/ChangeDiscount.java)
 
 ~~~java
 import lab3.domain.OrderPricing;
+import lab3.strategy.Discount;
 
 public final class ChangeDiscount implements Command {
     private final OrderPricing pricing;
@@ -187,7 +188,7 @@ through the existing interfaces.
 
 ## Test Results
 
-See [run instructions](README.md) and [test source](PatternTests.java).
+See [run instructions](README.md) and [test source](src/lab3/PatternTests.java).
 
 ~~~text
 strategiesCalculateTotals ... OK

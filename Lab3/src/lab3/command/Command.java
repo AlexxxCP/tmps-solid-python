@@ -1,4 +1,4 @@
-package lab3.patterns;
+package lab3.command;
 
 public interface Command {
     Runnable execute();

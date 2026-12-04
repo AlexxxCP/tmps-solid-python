@@ -3,7 +3,9 @@ package lab2;
 import java.util.Arrays;
 import java.util.Collections;
 import lab2.domain.*;
-import lab2.patterns.*;
+import lab2.composite.*;
+import lab2.decorator.*;
+import lab2.facade.Checkout;
 
 public final class PatternTests {
     private static void check(String name, Object expected, Object actual) {

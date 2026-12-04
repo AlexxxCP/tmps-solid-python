@@ -1,4 +1,4 @@
-package lab3.patterns;
+package lab3.observer;
 
 public final class PriceDisplay implements PriceObserver {
     @Override

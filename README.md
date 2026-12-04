@@ -14,8 +14,8 @@ console program that calculates order totals with delivery.
 | --- | --- | --- | --- |
 | **Laboratory 0** | Three SOLID principles | [Lab 0 report](Lab0/README.md) | [Lab 0 code](Lab0/main.py) |
 | **Laboratory 1** | Creational design patterns | [Lab 1 report](Lab1/README.md) | [Lab 1 code](Lab1/main.py) |
-| **Laboratory 2** | Structural design patterns | [Lab 2 report](Lab2/REPORT.md) | [Lab 2 code](Lab2/Main.java) |
-| **Laboratory 3** | Behavioral design patterns | [Lab 3 report](Lab3/REPORT.md) | [Lab 3 code](Lab3/Main.java) |
+| **Laboratory 2** | Structural design patterns | [Lab 2 report](Lab2/REPORT.md) | [Lab 2 code](Lab2/src/lab2/Main.java) |
+| **Laboratory 3** | Behavioral design patterns | [Lab 3 report](Lab3/REPORT.md) | [Lab 3 code](Lab3/src/lab3/Main.java) |
 
 ## Laboratory 0
 

@@ -4,10 +4,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.Collections;
+import lab2.composite.Bundle;
+import lab2.composite.Item;
 import lab2.domain.*;
-import lab2.patterns.Checkout;
+import lab2.facade.Checkout;
 import lab3.domain.OrderPricing;
-import lab3.patterns.*;
+import lab3.command.*;
+import lab3.observer.*;
+import lab3.strategy.*;
 
 public final class PatternTests {
     private static void check(String name, Object expected, Object actual) {
